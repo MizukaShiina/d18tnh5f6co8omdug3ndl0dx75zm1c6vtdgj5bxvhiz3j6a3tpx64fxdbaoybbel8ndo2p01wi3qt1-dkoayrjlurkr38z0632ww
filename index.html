@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MizuBot | Fulfillment</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script type="module" src="js/discord.js"></script>
+    <script src="js/app.js" defer></script>
+</head>
+
+<body>
+
+    <div id="app">
+
+        <header class="topbar">
+            <div class="brand">
+                <div class="brand-mark">M</div>
+
+                <div class="brand-name">
+                    <strong>MIZUBOT</strong>
+                    <span>FULFILLMENT</span>
+                </div>
+            </div>
+
+            <span class="portal-label">REWARD CLAIM</span>
+        </header>
+
+        <main class="claim-page">
+
+            <div class="heading">
+                <h1>Claim your reward</h1>
+                <p>Provide the details needed to fulfill your reward.</p>
+            </div>
+
+            <form id="claimForm">
+
+                <!-- Reward control is rendered based on the claim tier. -->
+                <div class="reward-section">
+                    <label for="reward">SELECT REWARD</label>
+                    <div id="rewardControl"></div>
+                </div>
+
+                <!-- Dynamically generated fields -->
+                <div id="formFields" class="form-fields" hidden>
+                </div>
+
+                <!-- Submission -->
+                <button id="submitBtn" type="submit" disabled>
+                    Submit claim <span>→</span>
+                </button>
+
+            </form>
+
+        </main>
+
+        <footer class="footer">
+            MIZUBOT FULFILLMENT SYSTEM
+        </footer>
+
+    </div>
+
+    <div
+        id="activity-loading"
+        class="activity-loading"
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+    >
+        <section class="activity-loading-card">
+            <div id="activity-loading-spinner" class="activity-spinner" aria-hidden="true"></div>
+            <h1 id="activity-loading-title">Connecting to Discord</h1>
+            <p id="activity-loading-message">Starting your secure session...</p>
+        </section>
+    </div>
+
+</body>
+
+</html>

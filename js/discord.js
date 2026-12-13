@@ -1,0 +1,268 @@
+
+/* ============================================================
+   CHUNK 1 — CONFIGURATION
+   ============================================================ */
+
+// Your Python backend entry point.
+// Keep this as the single base URI for API requests.
+const API_BASE_URL = "https://api.drinst.com";
+
+// Discord Application Client ID
+const CLIENT_ID = "1564849428450250762";
+
+// Discord SDK
+import { DiscordSDK } from
+    "https://esm.sh/@discord/embedded-app-sdk";
+
+
+/* ============================================================
+   CHUNK 2 — INITIALIZATION
+   ============================================================ */
+
+const discordSdk = new DiscordSDK(CLIENT_ID);
+const activityLoading = document.getElementById("activity-loading");
+const activityLoadingTitle = document.getElementById("activity-loading-title");
+const activityLoadingMessage = document.getElementById("activity-loading-message");
+
+let activityInitialized = false;
+
+function showActivityLoading(title, message) {
+    activityLoading.classList.remove("is-error");
+    activityLoading.setAttribute("role", "status");
+    activityLoading.setAttribute("aria-live", "polite");
+    activityLoading.setAttribute("aria-busy", "true");
+    activityLoadingTitle.textContent = title;
+    activityLoadingMessage.textContent = message;
+    activityLoading.hidden = false;
+}
+
+function hideActivityLoading() {
+    activityLoading.setAttribute("aria-busy", "false");
+    activityLoading.hidden = true;
+}
+
+async function initializeActivity() {
+
+    // Prevent accidental duplicate initialization.
+    if (activityInitialized) return;
+    activityInitialized = true;
+
+    try {
+
+        showActivityLoading(
+            "Connecting to Discord",
+            "Starting your secure session..."
+        );
+
+        // Establish communication with the Discord client.
+        await discordSdk.ready();
+
+        console.log("[Activity] Discord SDK ready.");
+
+        // Continue to OAuth.
+        await authenticateActivity();
+
+    } catch (error) {
+
+        console.error("[Activity] Initialization failed:", error);
+        showActivityError("Unable to initialize Discord Activity.");
+
+    }
+}
+
+
+/* ============================================================
+   CHUNK 3 — DISCORD OAUTH AUTHORIZATION
+   ============================================================ */
+
+async function authenticateActivity() {
+
+    try {
+
+        showActivityLoading(
+            "Authorizing with Discord",
+            "Approve access if Discord asks you."
+        );
+
+        // Request authorization from Discord.
+        const { code } = await discordSdk.commands.authorize({
+
+            client_id: CLIENT_ID,
+            response_type: "code",
+            state: crypto.randomUUID(),
+            prompt: "none",
+            scope: ["identify"]
+
+        });
+
+        console.log("[Activity] Authorization code received.");
+
+        // Send the authorization code to our backend.
+        await connectToBackend(code);
+
+    } catch (error) {
+
+        console.error("[Activity] OAuth failed:", error);
+        showActivityError("Discord authorization failed.");
+
+    }
+
+}
+
+
+/* ============================================================
+   CHUNK 4 — BACKEND CONNECTION
+   ============================================================ */
+
+async function connectToBackend(code) {
+
+    try {
+
+        showActivityLoading(
+            "Preparing your claim",
+            "Waiting for MizuBot to load your claim details..."
+        );
+
+        const response = await fetch(
+            `${API_BASE_URL}/discord/activity/claim/auth`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    code: code
+                })
+            }
+        );
+
+        if (!response.ok) {
+            throw new Error(`Backend returned ${response.status}`);
+        }
+
+        // Expected backend response:
+        // {
+        //     success: true,
+        //     access_token: "...",
+        //     claim: { ... }
+        // }
+
+        const result = await response.json();
+
+        if (!result.success) {
+            throw new Error(
+                result.message || "Backend authentication failed."
+            );
+        }
+
+        console.log("[Activity] Backend authentication successful.");
+
+        // Continue with Discord SDK authentication.
+        await authenticateDiscordUser(result);
+
+    } catch (error) {
+
+        console.error("[Activity] Backend connection failed:", error);
+        showActivityError("Unable to connect to MizuBot.");
+
+    }
+
+}
+
+
+/* ============================================================
+   CHUNK 5 — DISCORD SDK AUTHENTICATION
+   ============================================================ */
+
+async function authenticateDiscordUser(result) {
+
+    try {
+
+        showActivityLoading(
+            "Finishing sign-in",
+            "Connecting your Discord account..."
+        );
+
+        const auth = await discordSdk.commands.authenticate({
+
+            access_token: result.access_token
+
+        });
+
+        if (!auth || !auth.user) {
+            throw new Error("Discord did not return a user.");
+        }
+
+        console.log(
+            "[Activity] Authenticated user:",
+            auth.user.username,
+            auth.user.id
+        );
+
+        // We now have an authenticated Discord identity.
+        // The backend has already verified the identity
+        // and prepared the associated claim.
+
+        initializeClaim(result.claim);
+
+    } catch (error) {
+
+        console.error("[Activity] Discord authentication failed:", error);
+        showActivityError("Unable to authenticate Discord user.");
+
+    }
+
+}
+
+
+/* ============================================================
+   CHUNK 6 — HAND OFF TO THE CLAIM FORM
+   ============================================================ */
+
+function initializeClaim(claimData) {
+
+    if (!claimData) {
+        showActivityError("No claim information was provided.");
+        return;
+    }
+
+    console.log("[Activity] Claim data received:", claimData);
+
+    // Notify app.js that the claim is ready.
+    window.dispatchEvent(
+        new CustomEvent("claim-ready", {
+            detail: claimData
+        })
+    );
+    hideActivityLoading();
+
+}
+
+
+/* ============================================================
+   CHUNK 7 — ERROR HANDLING
+   ============================================================ */
+
+function showActivityError(message) {
+
+    console.error("[Activity Error]", message);
+
+    activityLoading.classList.add("is-error");
+    activityLoading.setAttribute("role", "alert");
+    activityLoading.setAttribute("aria-live", "assertive");
+    activityLoading.setAttribute("aria-busy", "false");
+    activityLoadingTitle.textContent = "Unable to load your claim";
+    activityLoadingMessage.textContent = message;
+    activityLoading.hidden = false;
+
+}
+
+
+/* ============================================================
+   CHUNK 8 — STARTUP
+   ============================================================ */
+
+// This is the Activity entry point.
+initializeActivity();
