@@ -1,0 +1,14 @@
+{
+  "name": "mizubot-discord-activity",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "esbuild js/discord.js --bundle --format=esm --outfile=js/discord.bundle.js"
+  },
+  "dependencies": {
+    "@discord/embedded-app-sdk": "2.5.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

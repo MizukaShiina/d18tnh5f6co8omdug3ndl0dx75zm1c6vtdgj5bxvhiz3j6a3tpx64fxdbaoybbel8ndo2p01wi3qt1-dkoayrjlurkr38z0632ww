@@ -1,4 +1,6 @@
 
+import { DiscordSDK } from "@discord/embedded-app-sdk";
+
 /* ============================================================
    CHUNK 1 — CONFIGURATION
    ============================================================ */
@@ -67,9 +69,6 @@ async function initializeActivity() {
             "Starting your secure session..."
         );
 
-        const { DiscordSDK } = await import(
-            "https://esm.sh/@discord/embedded-app-sdk"
-        );
         const discordSdk = new DiscordSDK(CLIENT_ID);
 
         // Establish communication with the Discord client.
