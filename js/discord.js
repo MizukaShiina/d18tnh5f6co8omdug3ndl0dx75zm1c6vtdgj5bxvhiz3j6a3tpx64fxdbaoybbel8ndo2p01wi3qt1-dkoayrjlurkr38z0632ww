@@ -5,9 +5,8 @@ import { DiscordSDK } from "@discord/embedded-app-sdk";
    CHUNK 1 — CONFIGURATION
    ============================================================ */
 
-// Your Python backend entry point.
-// Keep this as the single base URI for API requests.
-const API_BASE_URL = "https://oauth.mizu.asia";
+// Discord URL mapping: configure /mizu-api -> oauth.mizu.asia in the Developer Portal.
+const API_BASE_URL = "/mizu-api";
 
 // Discord Application Client ID
 const CLIENT_ID = "1564849428450250762";
