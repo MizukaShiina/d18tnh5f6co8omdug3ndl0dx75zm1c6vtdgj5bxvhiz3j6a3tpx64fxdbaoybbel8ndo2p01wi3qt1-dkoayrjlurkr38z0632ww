@@ -7,7 +7,7 @@ import { DiscordSDK } from "@discord/embedded-app-sdk";
 
 // Your Python backend entry point.
 // Keep this as the single base URI for API requests.
-const API_BASE_URL = "https://api.drinst.com";
+const API_BASE_URL = "https://oauth.mizu.asia";
 
 // Discord Application Client ID
 const CLIENT_ID = "1564849428450250762";
