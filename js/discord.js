@@ -10,21 +10,16 @@ const API_BASE_URL = "https://api.drinst.com";
 // Discord Application Client ID
 const CLIENT_ID = "1564849428450250762";
 
-// Discord SDK
-import { DiscordSDK } from
-    "https://esm.sh/@discord/embedded-app-sdk";
-
-
 /* ============================================================
    CHUNK 2 — INITIALIZATION
    ============================================================ */
 
-const discordSdk = new DiscordSDK(CLIENT_ID);
 const activityLoading = document.getElementById("activity-loading");
 const activityLoadingTitle = document.getElementById("activity-loading-title");
 const activityLoadingMessage = document.getElementById("activity-loading-message");
 
 let activityInitialized = false;
+const DISCORD_READY_TIMEOUT_MS = 15000;
 
 function showActivityLoading(title, message) {
     activityLoading.classList.remove("is-error");
@@ -41,6 +36,24 @@ function hideActivityLoading() {
     activityLoading.hidden = true;
 }
 
+async function waitForDiscordReady(discordSdk) {
+    let timeoutId;
+
+    try {
+        await Promise.race([
+            discordSdk.ready(),
+            new Promise((_, reject) => {
+                timeoutId = window.setTimeout(
+                    () => reject(new Error("Discord Activity handshake timed out.")),
+                    DISCORD_READY_TIMEOUT_MS
+                );
+            })
+        ]);
+    } finally {
+        window.clearTimeout(timeoutId);
+    }
+}
+
 async function initializeActivity() {
 
     // Prevent accidental duplicate initialization.
@@ -54,18 +67,37 @@ async function initializeActivity() {
             "Starting your secure session..."
         );
 
+        const { DiscordSDK } = await import(
+            "https://esm.sh/@discord/embedded-app-sdk"
+        );
+        const discordSdk = new DiscordSDK(CLIENT_ID);
+
         // Establish communication with the Discord client.
-        await discordSdk.ready();
+        await waitForDiscordReady(discordSdk);
 
         console.log("[Activity] Discord SDK ready.");
 
         // Continue to OAuth.
-        await authenticateActivity();
+        await authenticateActivity(discordSdk);
 
     } catch (error) {
 
         console.error("[Activity] Initialization failed:", error);
-        showActivityError("Unable to initialize Discord Activity.");
+        const message = error instanceof Error ? error.message : String(error);
+
+        if (message.includes("frame_id query param is not defined")) {
+            showActivityError(
+                "Discord didn't provide the Activity frame ID. "
+                + "Open this from inside Discord and check the Activity URL mapping."
+            );
+        } else if (message.includes("handshake timed out")) {
+            showActivityError(
+                "Discord didn't finish loading the Activity. "
+                + "Close and reopen it; check the Activity URL mapping if this continues."
+            );
+        } else {
+            showActivityError("Unable to initialize Discord Activity.");
+        }
 
     }
 }
@@ -75,7 +107,7 @@ async function initializeActivity() {
    CHUNK 3 — DISCORD OAUTH AUTHORIZATION
    ============================================================ */
 
-async function authenticateActivity() {
+async function authenticateActivity(discordSdk) {
 
     try {
 
