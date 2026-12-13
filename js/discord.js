@@ -129,7 +129,7 @@ async function authenticateActivity(discordSdk) {
         console.log("[Activity] Authorization code received.");
 
         // Send the authorization code to our backend.
-        await connectToBackend(code);
+        await connectToBackend(code, discordSdk);
 
     } catch (error) {
 
@@ -145,7 +145,7 @@ async function authenticateActivity(discordSdk) {
    CHUNK 4 — BACKEND CONNECTION
    ============================================================ */
 
-async function connectToBackend(code) {
+async function connectToBackend(code, discordSdk) {
 
     try {
 
@@ -153,6 +153,11 @@ async function connectToBackend(code) {
             "Preparing your claim",
             "Waiting for MizuBot to load your claim details..."
         );
+
+        const activityId = discordSdk.instanceId;
+        if (typeof activityId !== "string" || !activityId.trim()) {
+            throw new Error("Discord did not provide an Activity instance ID.");
+        }
 
         const response = await fetch(
             `${API_BASE_URL}/discord/activity/claim/auth`,
@@ -164,7 +169,8 @@ async function connectToBackend(code) {
                 },
 
                 body: JSON.stringify({
-                    code: code
+                    code: code,
+                    activity_id: activityId
                 })
             }
         );
@@ -191,7 +197,7 @@ async function connectToBackend(code) {
         console.log("[Activity] Backend authentication successful.");
 
         // Continue with Discord SDK authentication.
-        await authenticateDiscordUser(result);
+        await authenticateDiscordUser(result, discordSdk);
 
     } catch (error) {
 
@@ -207,7 +213,7 @@ async function connectToBackend(code) {
    CHUNK 5 — DISCORD SDK AUTHENTICATION
    ============================================================ */
 
-async function authenticateDiscordUser(result) {
+async function authenticateDiscordUser(result, discordSdk) {
 
     try {
 

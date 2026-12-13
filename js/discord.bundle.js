@@ -9632,11 +9632,11 @@ function hideActivityLoading() {
   activityLoading.setAttribute("aria-busy", "false");
   activityLoading.hidden = true;
 }
-async function waitForDiscordReady(discordSdk2) {
+async function waitForDiscordReady(discordSdk) {
   let timeoutId;
   try {
     await Promise.race([
-      discordSdk2.ready(),
+      discordSdk.ready(),
       new Promise((_, reject) => {
         timeoutId = window.setTimeout(
           () => reject(new Error("Discord Activity handshake timed out.")),
@@ -9656,10 +9656,10 @@ async function initializeActivity() {
       "Connecting to Discord",
       "Starting your secure session..."
     );
-    const discordSdk2 = new DiscordSDK(CLIENT_ID);
-    await waitForDiscordReady(discordSdk2);
+    const discordSdk = new DiscordSDK(CLIENT_ID);
+    await waitForDiscordReady(discordSdk);
     console.log("[Activity] Discord SDK ready.");
-    await authenticateActivity(discordSdk2);
+    await authenticateActivity(discordSdk);
   } catch (error) {
     console.error("[Activity] Initialization failed:", error);
     const message = error instanceof Error ? error.message : String(error);
@@ -9676,13 +9676,13 @@ async function initializeActivity() {
     }
   }
 }
-async function authenticateActivity(discordSdk2) {
+async function authenticateActivity(discordSdk) {
   try {
     showActivityLoading(
       "Authorizing with Discord",
       "Approve access if Discord asks you."
     );
-    const { code } = await discordSdk2.commands.authorize({
+    const { code } = await discordSdk.commands.authorize({
       client_id: CLIENT_ID,
       response_type: "code",
       state: crypto.randomUUID(),
@@ -9690,18 +9690,22 @@ async function authenticateActivity(discordSdk2) {
       scope: ["identify"]
     });
     console.log("[Activity] Authorization code received.");
-    await connectToBackend(code);
+    await connectToBackend(code, discordSdk);
   } catch (error) {
     console.error("[Activity] OAuth failed:", error);
     showActivityError("Discord authorization failed.");
   }
 }
-async function connectToBackend(code) {
+async function connectToBackend(code, discordSdk) {
   try {
     showActivityLoading(
       "Preparing your claim",
       "Waiting for MizuBot to load your claim details..."
     );
+    const activityId = discordSdk.instanceId;
+    if (typeof activityId !== "string" || !activityId.trim()) {
+      throw new Error("Discord did not provide an Activity instance ID.");
+    }
     const response = await fetch(
       `${API_BASE_URL}/discord/activity/claim/auth`,
       {
@@ -9710,7 +9714,8 @@ async function connectToBackend(code) {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          code
+          code,
+          activity_id: activityId
         })
       }
     );
@@ -9724,13 +9729,13 @@ async function connectToBackend(code) {
       );
     }
     console.log("[Activity] Backend authentication successful.");
-    await authenticateDiscordUser(result);
+    await authenticateDiscordUser(result, discordSdk);
   } catch (error) {
     console.error("[Activity] Backend connection failed:", error);
     showActivityError("Unable to connect to MizuBot.");
   }
 }
-async function authenticateDiscordUser(result) {
+async function authenticateDiscordUser(result, discordSdk) {
   try {
     showActivityLoading(
       "Finishing sign-in",
