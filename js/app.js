@@ -5,14 +5,20 @@
 
 let CLAIM_REWARD = "Tier 1";
 let CLAIM_ROW_ID = "TEMP-ROW-ID";
+let CLAIM_DATA = {};
 
 window.addEventListener("claim-ready", (event) => {
 
     const claimData = event.detail;
 
     // Replace hardcoded temporary values.
+    CLAIM_DATA = claimData;
     CLAIM_ROW_ID = claimData.claim_row_id;
     CLAIM_REWARD = claimData.claim_reward;
+    console.info(
+        "[Activity][TEMP] Steam regions received:",
+        claimData.steam_regions ?? []
+    );
 
     // Initialize your existing renderer.
     renderRewardControl();
@@ -191,6 +197,28 @@ function escapeHTML(value) {
 function getFieldOptions(fieldKey, selectedValues) {
     const field = FIELDS[fieldKey];
 
+    if (fieldKey === "server" && selectedValues.game === "Steam") {
+        const regions = Array.isArray(CLAIM_DATA.steam_regions)
+            ? CLAIM_DATA.steam_regions
+                .filter(region =>
+                    region &&
+                    (typeof region.id === "string" || typeof region.id === "number") &&
+                    typeof region.target === "string" &&
+                    String(region.id).trim() &&
+                    region.target.trim()
+                )
+                .map(region => ({
+                    label: region.target,
+                    value: String(region.id)
+                }))
+            : [];
+        console.info(
+            "[Activity][TEMP] Steam selector options:",
+            regions
+        );
+        return regions;
+    }
+
     if (!field.depends_on) {
         return field.options || [];
     }
@@ -226,6 +254,9 @@ function renderField(fieldKey, selectedValues = {}) {
     const placeholder = escapeHTML(field.placeholder || "");
     const required = field.required ? "required" : "";
     const span = field.span === 2 ? "full-width" : "";
+    const inputName = (
+        fieldKey === "server" && selectedValues.game === "Steam"
+    ) ? "store_product_id" : fieldKey;
 
     let control = "";
 
@@ -235,7 +266,7 @@ function renderField(fieldKey, selectedValues = {}) {
             control = `
                 <input
                     id="${elementId}"
-                    name="${escapeHTML(fieldKey)}"
+                    name="${escapeHTML(inputName)}"
                     type="text"
                     class="field-control"
                     placeholder="${placeholder}"
@@ -251,18 +282,22 @@ function renderField(fieldKey, selectedValues = {}) {
             control = `
                 <select
                     id="${elementId}"
-                    name="${escapeHTML(fieldKey)}"
+                    name="${escapeHTML(inputName)}"
                     class="field-control"
                     ${required}
                 >
                     <option value="" disabled selected>
-                        ${placeholder || "Select an option"}
+                        ${options.length
+                            ? placeholder || "Select an option"
+                            : fieldKey === "server" && selectedValues.game === "Steam"
+                                ? "No Steam regions available"
+                                : placeholder || "Select an option"}
                     </option>
 
                     ${options.map(option => {
                 const value = typeof option === "string" ? option : option.value;
                 const optionLabel = typeof option === "string" ? option : option.label;
-                const selected = selectedValues[fieldKey] === value ? "selected" : "";
+                const selected = selectedValues[inputName] === value ? "selected" : "";
 
                 return `
                             <option value="${escapeHTML(value)}" ${selected}>
