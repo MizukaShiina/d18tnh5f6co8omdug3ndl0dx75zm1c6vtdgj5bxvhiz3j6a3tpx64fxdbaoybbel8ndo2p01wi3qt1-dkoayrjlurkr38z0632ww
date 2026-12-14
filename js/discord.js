@@ -196,7 +196,7 @@ async function connectToBackend(code, discordSdk) {
         console.log("[Activity] Backend authentication successful.");
 
         // Continue with Discord SDK authentication.
-        await authenticateDiscordUser(result, discordSdk);
+        await authenticateDiscordUser(result, discordSdk, activityId);
 
     } catch (error) {
 
@@ -212,7 +212,7 @@ async function connectToBackend(code, discordSdk) {
    CHUNK 5 — DISCORD SDK AUTHENTICATION
    ============================================================ */
 
-async function authenticateDiscordUser(result, discordSdk) {
+async function authenticateDiscordUser(result, discordSdk, activityId) {
 
     try {
 
@@ -241,7 +241,7 @@ async function authenticateDiscordUser(result, discordSdk) {
         // The backend has already verified the identity
         // and prepared the associated claim.
 
-        initializeClaim(result.claim);
+        initializeClaim(result.claim, result.access_token, activityId);
 
     } catch (error) {
 
@@ -257,19 +257,33 @@ async function authenticateDiscordUser(result, discordSdk) {
    CHUNK 6 — HAND OFF TO THE CLAIM FORM
    ============================================================ */
 
-function initializeClaim(claimData) {
+function initializeClaim(claimData, accessToken, activityId) {
 
     if (!claimData) {
         showActivityError("No claim information was provided.");
         return;
     }
 
-    console.log("[Activity] Claim data received:", claimData);
+    if (
+        typeof accessToken !== "string" ||
+        !accessToken ||
+        typeof activityId !== "string" ||
+        !activityId.trim()
+    ) {
+        showActivityError("The secure claim session is incomplete.");
+        return;
+    }
+
+    console.log("[Activity] Claim data received.");
 
     // Notify app.js that the claim is ready.
     window.dispatchEvent(
         new CustomEvent("claim-ready", {
-            detail: claimData
+            detail: {
+                claim: claimData,
+                accessToken,
+                activityId
+            }
         })
     );
     hideActivityLoading();

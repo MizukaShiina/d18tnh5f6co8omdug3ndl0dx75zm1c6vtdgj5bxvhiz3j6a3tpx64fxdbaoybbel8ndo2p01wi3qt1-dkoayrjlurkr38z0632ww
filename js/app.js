@@ -8,15 +8,31 @@ let CLAIM_ROW_ID = "TEMP-ROW-ID";
 let CLAIM_DATA = {};
 let ACTIVE_REWARD = null;
 let SAVED_ACCOUNT_OPTIONS = new Map();
+let SUBMIT_ACCESS_TOKEN = null;
+let SUBMIT_ACTIVITY_ID = null;
+let submissionInProgress = false;
+let claimSubmitted = false;
+const SUBMIT_ENDPOINT = "/mizu-api/discord/activity/claim/submit";
 
 window.addEventListener("claim-ready", (event) => {
 
-    const claimData = event.detail;
+    const session = event.detail || {};
+    const claimData = session.claim;
+    if (
+        !claimData ||
+        typeof session.accessToken !== "string" ||
+        typeof session.activityId !== "string"
+    ) {
+        submitBtn.disabled = true;
+        setSubmitStatus("The secure claim session is incomplete.", "error");
+        return;
+    }
 
-    // Replace hardcoded temporary values.
     CLAIM_DATA = claimData;
     CLAIM_ROW_ID = claimData.claim_row_id;
     CLAIM_REWARD = claimData.claim_reward;
+    SUBMIT_ACCESS_TOKEN = session.accessToken;
+    SUBMIT_ACTIVITY_ID = session.activityId;
     console.info(
         "[Activity][TEMP] Steam regions received:",
         claimData.steam_regions ?? []
@@ -178,6 +194,21 @@ const rewardControl = document.getElementById("rewardControl");
 const savedAccountControl = document.getElementById("savedAccountControl");
 const formFields = document.getElementById("formFields");
 const submitBtn = document.getElementById("submitBtn");
+const submitStatus = document.getElementById("submitStatus");
+
+function setSubmitStatus(message, state) {
+    submitStatus.textContent = message;
+    submitStatus.dataset.state = state;
+    submitStatus.hidden = !message;
+    submitStatus.setAttribute(
+        "role",
+        state === "error" ? "alert" : "status"
+    );
+    submitStatus.setAttribute(
+        "aria-live",
+        state === "error" ? "assertive" : "polite"
+    );
+}
 
 
 /* =========================================================
@@ -674,10 +705,86 @@ claimForm.addEventListener("change", event => {
    12. FORM SUBMISSION
    ========================================================= */
 
-claimForm.addEventListener("submit", event => {
+claimForm.addEventListener("submit", async event => {
     event.preventDefault();
 
-    // TODO: Connect the Activity submission handler here.
+    if (submissionInProgress || claimSubmitted) {
+        return;
+    }
+    if (!SUBMIT_ACCESS_TOKEN || !SUBMIT_ACTIVITY_ID) {
+        setSubmitStatus("The secure claim session is unavailable.", "error");
+        return;
+    }
+
+    const formData = new FormData(claimForm);
+    formData.delete("saved_account");
+    const submission = Object.fromEntries(formData.entries());
+
+    submissionInProgress = true;
+    submitBtn.disabled = true;
+    setSubmitStatus("Checking your claim with MizuBot...", "info");
+
+    try {
+        const response = await fetch(SUBMIT_ENDPOINT, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${SUBMIT_ACCESS_TOKEN}`
+            },
+            body: JSON.stringify({
+                activity_id: SUBMIT_ACTIVITY_ID,
+                submission
+            })
+        });
+
+        let result;
+        try {
+            result = await response.json();
+        } catch {
+            throw new Error("MizuBot returned an invalid response.");
+        }
+        if (!result || typeof result !== "object" || Array.isArray(result)) {
+            throw new Error("MizuBot returned an invalid response.");
+        }
+
+        if (
+            response.status === 501 &&
+            result.message === (
+                "Submission was validated, but claim processing is not enabled yet."
+            )
+        ) {
+            setSubmitStatus(
+                "Validation passed. Claim processing isn't enabled yet, "
+                + "so nothing was saved.",
+                "info"
+            );
+            return;
+        }
+
+        if (!response.ok || result.success !== true) {
+            throw new Error(
+                result.message || `Claim submission failed (${response.status}).`
+            );
+        }
+
+        claimSubmitted = true;
+        SUBMIT_ACCESS_TOKEN = null;
+        setSubmitStatus(
+            result.message || "Your claim was submitted.",
+            "success"
+        );
+    } catch (error) {
+        console.error("[Activity] Claim submission failed:", error);
+        setSubmitStatus(
+            error instanceof Error
+                ? error.message
+                : "Could not submit your claim.",
+            "error"
+        );
+    } finally {
+        submissionInProgress = false;
+        submitBtn.disabled = claimSubmitted;
+    }
 });
 
 

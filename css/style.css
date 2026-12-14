@@ -242,6 +242,21 @@ button:disabled {
     cursor: not-allowed;
 }
 
+.submit-status {
+    margin: 12px 0 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.submit-status[data-state="error"] {
+    color: #fca5a5;
+}
+
+.submit-status[data-state="success"] {
+    color: #86efac;
+}
+
 /* FOOTER */
 
 .footer {

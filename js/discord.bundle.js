@@ -9729,13 +9729,13 @@ async function connectToBackend(code, discordSdk) {
       );
     }
     console.log("[Activity] Backend authentication successful.");
-    await authenticateDiscordUser(result, discordSdk);
+    await authenticateDiscordUser(result, discordSdk, activityId);
   } catch (error) {
     console.error("[Activity] Backend connection failed:", error);
     showActivityError("Unable to connect to MizuBot.");
   }
 }
-async function authenticateDiscordUser(result, discordSdk) {
+async function authenticateDiscordUser(result, discordSdk, activityId) {
   try {
     showActivityLoading(
       "Finishing sign-in",
@@ -9752,21 +9752,29 @@ async function authenticateDiscordUser(result, discordSdk) {
       auth.user.username,
       auth.user.id
     );
-    initializeClaim(result.claim);
+    initializeClaim(result.claim, result.access_token, activityId);
   } catch (error) {
     console.error("[Activity] Discord authentication failed:", error);
     showActivityError("Unable to authenticate Discord user.");
   }
 }
-function initializeClaim(claimData) {
+function initializeClaim(claimData, accessToken, activityId) {
   if (!claimData) {
     showActivityError("No claim information was provided.");
     return;
   }
-  console.log("[Activity] Claim data received:", claimData);
+  if (typeof accessToken !== "string" || !accessToken || typeof activityId !== "string" || !activityId.trim()) {
+    showActivityError("The secure claim session is incomplete.");
+    return;
+  }
+  console.log("[Activity] Claim data received.");
   window.dispatchEvent(
     new CustomEvent("claim-ready", {
-      detail: claimData
+      detail: {
+        claim: claimData,
+        accessToken,
+        activityId
+      }
     })
   );
   hideActivityLoading();
