@@ -6,6 +6,8 @@
 let CLAIM_REWARD = "Tier 1";
 let CLAIM_ROW_ID = "TEMP-ROW-ID";
 let CLAIM_DATA = {};
+let ACTIVE_REWARD = null;
+let SAVED_ACCOUNT_OPTIONS = new Map();
 
 window.addEventListener("claim-ready", (event) => {
 
@@ -173,6 +175,7 @@ const FIELD_RULES = {
 
 const claimForm = document.getElementById("claimForm");
 const rewardControl = document.getElementById("rewardControl");
+const savedAccountControl = document.getElementById("savedAccountControl");
 const formFields = document.getElementById("formFields");
 const submitBtn = document.getElementById("submitBtn");
 
@@ -269,6 +272,7 @@ function renderField(fieldKey, selectedValues = {}) {
                     name="${escapeHTML(inputName)}"
                     type="text"
                     class="field-control"
+                    value="${escapeHTML(selectedValues[fieldKey] || "")}"
                     placeholder="${placeholder}"
                     ${required}
                 >
@@ -358,6 +362,163 @@ function renderRewardFields(rewardKey, selectedValues = {}) {
     formFields.hidden = false;
 }
 
+function getSavedAccountOptions(rewardKey) {
+    const savedAccounts = CLAIM_DATA.saved_accounts;
+    if (!savedAccounts || typeof savedAccounts !== "object") {
+        return [];
+    }
+
+    if (rewardKey === "Monthly Pass" || rewardKey === "Battle Pass") {
+        const gameColumns = [
+            ["genshinimpact", "Genshin Impact"],
+            ["honkaistarrail", "Honkai: Star Rail"],
+            ["wutheringwaves", "Wuthering Waves"],
+            ["zenlesszonezero", "Zenless Zone Zero"]
+        ];
+        const allowedGames = Array.isArray(CLAIM_DATA.games)
+            ? new Set(CLAIM_DATA.games.map(game => String(game).toLowerCase()))
+            : null;
+
+        return gameColumns.flatMap(([column, game]) => {
+            if (
+                allowedGames &&
+                !allowedGames.has(game.toLowerCase())
+            ) {
+                return [];
+            }
+
+            const savedValue = savedAccounts[column];
+            if (typeof savedValue !== "string") {
+                return [];
+            }
+
+            const [uid, serverValue] = savedValue.split(",", 2).map(
+                value => value.trim()
+            );
+            if (!uid || !serverValue) {
+                return [];
+            }
+
+            const server = (
+                FIELD_RULES.game[game]?.server || []
+            ).find(option =>
+                option.value.toLowerCase() === serverValue.toLowerCase()
+            );
+            if (!server) {
+                return [];
+            }
+
+            const key = `game:${column}`;
+            SAVED_ACCOUNT_OPTIONS.set(key, {
+                values: {
+                    game,
+                    uid,
+                    server: server.value
+                },
+                fields: ["game", "uid", "server"]
+            });
+            return [{
+                key,
+                label: `${game} | ${server.label} | UID ${uid}`
+            }];
+        });
+    }
+
+    if (rewardKey === "Steam5" || rewardKey === "Steam10") {
+        const savedRegion = savedAccounts.steam;
+        if (typeof savedRegion !== "string" || !savedRegion.trim()) {
+            return [];
+        }
+
+        return (Array.isArray(CLAIM_DATA.steam_regions)
+            ? CLAIM_DATA.steam_regions
+            : []
+        ).flatMap(region => {
+            if (
+                !region ||
+                (typeof region.id !== "string" &&
+                    typeof region.id !== "number") ||
+                typeof region.target !== "string" ||
+                !String(region.id).trim() ||
+                region.target.trim().toLowerCase() !==
+                    savedRegion.trim().toLowerCase()
+            ) {
+                return [];
+            }
+
+            const key = `steam:${region.id}`;
+            SAVED_ACCOUNT_OPTIONS.set(key, {
+                values: {
+                    game: "Steam",
+                    store_product_id: String(region.id)
+                },
+                fields: ["store_product_id"]
+            });
+            return [{
+                key,
+                label: `Steam | ${region.target}`
+            }];
+        });
+    }
+
+    return [];
+}
+
+function renderSavedAccountControl(rewardKey) {
+    SAVED_ACCOUNT_OPTIONS = new Map();
+    const options = getSavedAccountOptions(rewardKey);
+
+    if (!options.length) {
+        savedAccountControl.hidden = true;
+        savedAccountControl.innerHTML = "";
+        return;
+    }
+
+    savedAccountControl.hidden = false;
+    savedAccountControl.innerHTML = `
+        <label for="savedAccountSelect">SAVED ACCOUNT</label>
+        <select id="savedAccountSelect" name="saved_account">
+            <option value="manual" selected>Enter manually</option>
+            ${options.map(option => `
+                <option value="${escapeHTML(option.key)}">
+                    ${escapeHTML(option.label)}
+                </option>
+            `).join("")}
+        </select>
+        <p class="saved-account-hint">
+            Choosing a saved account fills and locks its fields. Select
+            “Enter manually” to edit them.
+        </p>
+    `;
+}
+
+function lockSavedAccountFields(fieldNames) {
+    for (const fieldName of fieldNames) {
+        const control = Array.from(
+            formFields.querySelectorAll("input, select")
+        ).find(field => field.name === fieldName);
+
+        if (!control) {
+            continue;
+        }
+
+        if (control.tagName === "SELECT") {
+            if (control.disabled) {
+                continue;
+            }
+
+            control.disabled = true;
+            const hiddenValue = document.createElement("input");
+            hiddenValue.type = "hidden";
+            hiddenValue.name = fieldName;
+            hiddenValue.value = control.value;
+            control.insertAdjacentElement("afterend", hiddenValue);
+        } else {
+            control.readOnly = true;
+        }
+    }
+}
+
 
 /* =========================================================
    10. REWARD SELECTION
@@ -369,6 +530,7 @@ function renderRewardControl() {
     const tierRewards = TIER_REWARDS[CLAIM_REWARD];
 
     if (tierRewards) {
+        ACTIVE_REWARD = null;
         rewardControl.innerHTML = `
             <select id="reward" name="reward" required>
                 <option value="">Choose a reward</option>
@@ -379,7 +541,10 @@ function renderRewardControl() {
                 `).join("")}
             </select>
         `;
-
+        renderSavedAccountControl(null);
+        formFields.innerHTML = "";
+        formFields.hidden = true;
+        submitBtn.disabled = true;
         return;
     }
 
@@ -387,6 +552,7 @@ function renderRewardControl() {
     const rewardLabel = REWARD_LABELS[CLAIM_REWARD];
 
     if (rewardLabel) {
+        ACTIVE_REWARD = CLAIM_REWARD;
         rewardControl.innerHTML = `
             <input
                 type="text"
@@ -402,6 +568,7 @@ function renderRewardControl() {
         `;
 
         renderRewardFields(CLAIM_REWARD);
+        renderSavedAccountControl(CLAIM_REWARD);
         submitBtn.disabled = false;
 
         return;
@@ -418,6 +585,7 @@ function renderRewardControl() {
 
     formFields.innerHTML = "";
     formFields.hidden = true;
+    renderSavedAccountControl(null);
     submitBtn.disabled = true;
 }
 
@@ -427,8 +595,25 @@ rewardControl.addEventListener("change", event => {
     }
 
     const rewardKey = event.target.value;
+    ACTIVE_REWARD = rewardKey || null;
     renderRewardFields(rewardKey);
+    renderSavedAccountControl(rewardKey);
     submitBtn.disabled = !rewardKey;
+});
+
+savedAccountControl.addEventListener("change", event => {
+    if (event.target.name !== "saved_account" || !ACTIVE_REWARD) {
+        return;
+    }
+
+    const savedAccount = SAVED_ACCOUNT_OPTIONS.get(event.target.value);
+    if (!savedAccount) {
+        renderRewardFields(ACTIVE_REWARD);
+        return;
+    }
+
+    renderRewardFields(ACTIVE_REWARD, savedAccount.values);
+    lockSavedAccountFields(savedAccount.fields);
 });
 
 
