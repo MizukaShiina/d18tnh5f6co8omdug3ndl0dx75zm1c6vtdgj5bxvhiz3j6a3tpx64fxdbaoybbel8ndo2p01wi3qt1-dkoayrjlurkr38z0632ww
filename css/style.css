@@ -1,5 +1,10 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
+/* delete on deployment
+.activity-loading {
+    display: none !important;
+} */
+
 :root {
     color-scheme: dark;
     --background: #101016;
@@ -86,16 +91,11 @@ body {
 }
 
 .brand-mark {
-    width: 37px;
-    height: 37px;
-    display: grid;
-    place-items: center;
-    border: 1px solid rgba(218, 204, 255, .32);
-    border-radius: 11px;
-    background: linear-gradient(145deg, #c4b5fd, #8b5cf6);
-    box-shadow: 0 5px 22px rgba(139, 92, 246, .2), inset 0 1px rgba(255, 255, 255, .3);
-    color: #1b1428;
-    font: 700 20px 'Space Grotesk', sans-serif;
+    display: block;
+    width: 42px;
+    height: 42px;
+    flex: 0 0 auto;
+    object-fit: contain;
 }
 
 .brand-name {
@@ -136,12 +136,12 @@ body {
 
 /* Intro */
 .claim-page {
-    padding: 58px 0 48px;
+    padding: 8px 0 48px;
 }
 
 .heading {
     max-width: 570px;
-    margin: 0 auto 30px;
+    margin: 30px;
 }
 
 .eyebrow,
@@ -163,9 +163,10 @@ body {
 }
 
 .heading h1 {
-    margin: 17px 0 12px;
-    font: 600 clamp(34px, 6vw, 48px)/1.06 'Space Grotesk', sans-serif;
-    letter-spacing: -2px;
+    margin: 12px 0 8px;
+    color: #e7e3ef;
+    font: 600 clamp(30px, 4.6vw, 38px)/1.12 'Space Grotesk', sans-serif;
+    letter-spacing: -1.5px;
 }
 
 .heading h1 span {
@@ -543,13 +544,12 @@ button:disabled {
     color: #d9d1e9;
     font: 700 10px 'Space Grotesk', sans-serif;
     letter-spacing: 1.7px;
+    font-size: 18px;
 }
 
 .loading-brand .brand-mark {
-    width: 27px;
-    height: 27px;
-    border-radius: 8px;
-    font-size: 15px;
+    width: 34px;
+    height: 34px;
 }
 
 .activity-spinner {

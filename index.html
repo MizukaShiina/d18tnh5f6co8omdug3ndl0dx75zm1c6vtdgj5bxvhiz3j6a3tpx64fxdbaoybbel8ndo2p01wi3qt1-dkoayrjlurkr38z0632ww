@@ -18,7 +18,7 @@
     <div id="app">
         <header class="topbar">
             <a class="brand" href="#" aria-label="DrinstBot fulfillment home">
-                <span class="brand-mark" aria-hidden="true">D</span>
+                <img class="brand-mark" src="assets/brand.png" alt="" aria-hidden="true">
                 <span class="brand-name">
                     <strong>DRINSTBOT</strong>
                     <span>REWARD SERVICES</span>
@@ -39,11 +39,15 @@
                         <h2 id="claim-card-title">Claim details</h2>
                     </div>
                     <div class="card-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none">
-                            <path d="M7.5 8V6.5a4.5 4.5 0 0 1 9 0V8M5.5 8h13l1 12h-15l1-12Z" stroke="currentColor"
-                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-                            <path d="m9.5 13 1.7 1.7 3.5-3.5" stroke="currentColor" stroke-width="1.6"
-                                stroke-linecap="round" stroke-linejoin="round" />
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-sliders preview-icon">
+                            <path
+                                d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />
+                            <path d="M14 2v5a1 1 0 0 0 1 1h5" />
+                            <path d="M8 12h8" />
+                            <path d="M10 11v2" />
+                            <path d="M8 17h8" />
+                            <path d="M14 16v2" />
                         </svg>
                     </div>
                 </div>
@@ -74,7 +78,10 @@
 
             <div class="help-note">
                 <span class="help-mark">?</span>
-                <span>Having trouble? Contact the staff member who issued your reward.</span>
+                <span>
+                    Having trouble? Contact MizukaShiina with this row ID:
+                    <span id="claimRowId">...</span>
+                </span>
             </div>
         </main>
 
@@ -86,7 +93,10 @@
 
     <div id="activity-loading" class="activity-loading" role="status" aria-live="polite" aria-busy="true">
         <section class="activity-loading-card">
-            <div class="loading-brand"><span class="brand-mark">D</span><span>DRINSTBOT</span></div>
+            <div class="loading-brand">
+                <img class="brand-mark" src="assets/brand.png" alt="" aria-hidden="true">
+                <span>DRINSTBOT</span>
+            </div>
             <div id="activity-loading-spinner" class="activity-spinner" aria-hidden="true"></div>
             <h1 id="activity-loading-title">Connecting to Discord</h1>
             <p id="activity-loading-message">Starting your secure session...</p>

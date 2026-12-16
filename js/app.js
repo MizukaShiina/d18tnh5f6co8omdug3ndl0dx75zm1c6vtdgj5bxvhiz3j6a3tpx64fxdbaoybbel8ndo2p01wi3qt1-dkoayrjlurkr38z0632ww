@@ -29,7 +29,8 @@ window.addEventListener("claim-ready", (event) => {
     }
 
     CLAIM_DATA = claimData;
-    CLAIM_ROW_ID = claimData.claim_row_id;
+    CLAIM_ROW_ID = claimData.claim_row_id ?? "";
+    claimRowId.textContent = CLAIM_ROW_ID;
     CLAIM_REWARD = claimData.claim_reward;
     SUBMIT_ACCESS_TOKEN = session.accessToken;
     SUBMIT_ACTIVITY_ID = session.activityId;
@@ -194,6 +195,7 @@ const savedAccountControl = document.getElementById("savedAccountControl");
 const formFields = document.getElementById("formFields");
 const submitBtn = document.getElementById("submitBtn");
 const submitStatus = document.getElementById("submitStatus");
+const claimRowId = document.getElementById("claimRowId");
 
 function setSubmitStatus(message, state) {
     submitStatus.textContent = message;
