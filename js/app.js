@@ -58,8 +58,7 @@ const FIELDS = {
             { label: "Genshin Impact", value: "Genshin Impact" },
             { label: "Honkai: Star Rail", value: "Honkai: Star Rail" },
             { label: "Wuthering Waves", value: "Wuthering Waves" },
-            { label: "Zenless Zone Zero", value: "Zenless Zone Zero" },
-            { label: "Steam", value: "Steam" }
+            { label: "Zenless Zone Zero", value: "Zenless Zone Zero" }
         ]
     },
 
@@ -323,23 +322,23 @@ function renderField(fieldKey, selectedValues = {}) {
                 >
                     <option value="" disabled selected>
                         ${options.length
-                            ? placeholder || "Select an option"
-                            : fieldKey === "server" && selectedValues.game === "Steam"
-                                ? "No Steam regions available"
-                                : placeholder || "Select an option"}
+                    ? placeholder || "Select an option"
+                    : fieldKey === "server" && selectedValues.game === "Steam"
+                        ? "No Steam regions available"
+                        : placeholder || "Select an option"}
                     </option>
 
                     ${options.map(option => {
-                const value = typeof option === "string" ? option : option.value;
-                const optionLabel = typeof option === "string" ? option : option.label;
-                const selected = selectedValues[inputName] === value ? "selected" : "";
+                            const value = typeof option === "string" ? option : option.value;
+                            const optionLabel = typeof option === "string" ? option : option.label;
+                            const selected = selectedValues[inputName] === value ? "selected" : "";
 
-                return `
+                            return `
                             <option value="${escapeHTML(value)}" ${selected}>
                                 ${escapeHTML(optionLabel)}
                             </option>
                         `;
-            }).join("")}
+                        }).join("")}
                 </select>
             `;
 
@@ -472,7 +471,7 @@ function getSavedAccountOptions(rewardKey) {
                 typeof region.target !== "string" ||
                 !String(region.id).trim() ||
                 region.target.trim().toLowerCase() !==
-                    savedRegion.trim().toLowerCase()
+                savedRegion.trim().toLowerCase()
             ) {
                 return [];
             }

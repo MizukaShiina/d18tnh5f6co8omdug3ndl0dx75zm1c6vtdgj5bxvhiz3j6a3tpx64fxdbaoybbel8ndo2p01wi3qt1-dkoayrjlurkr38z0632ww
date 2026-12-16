@@ -4,82 +4,98 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+    <meta name="theme-color" content="#101016">
     <title>DrinstBot | Fulfillment</title>
-
-    <link rel="stylesheet" href="css/style.css?v=20261214-claim-submit">
-    <script type="module" src="js/discord.bundle.js?v=20261214-claim-submit"></script>
-    <script src="js/app.js?v=20261214-claim-submit" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261216-redesign">
+    <script type="module" src="js/discord.bundle.js?v=20261216-redesign"></script>
+    <script src="js/app.js?v=20261216-redesign" defer></script>
 </head>
 
 <body>
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <div class="ambient ambient-two" aria-hidden="true"></div>
 
     <div id="app">
-
         <header class="topbar">
-            <div class="brand">
-                <div class="brand-mark">M</div>
-
-                <div class="brand-name">
+            <a class="brand" href="#" aria-label="DrinstBot fulfillment home">
+                <span class="brand-mark" aria-hidden="true">D</span>
+                <span class="brand-name">
                     <strong>DRINSTBOT</strong>
-                    <span>FULFILLMENT</span>
-                </div>
-            </div>
-
-            <span class="portal-label">REWARD CLAIM</span>
+                    <span>REWARD SERVICES</span>
+                </span>
+            </a>
+            <div class="portal-label"><span class="status-dot"></span> FULFILLMENT PORTAL</div>
         </header>
 
         <main class="claim-page">
+            <section class="heading">
+                <div class="eyebrow"><span class="eyebrow-line"></span> REWARD CENTER</div>
+                <h1>Your reward,<br><span>within reach.</span></h1>
+                <p>Just a few details and we'll get your reward ready. Make sure your information is correct before
+                    submitting.</p>
+            </section>
 
-            <div class="heading">
-                <h1>Claim your reward</h1>
-                <p>Provide the details needed to fulfill your reward.</p>
+            <section class="claim-card" aria-labelledby="claim-card-title">
+                <div class="card-topline">
+                    <div>
+                        <div class="card-kicker">FULFILLMENT REQUEST</div>
+                        <h2 id="claim-card-title">Claim details</h2>
+                    </div>
+                    <div class="card-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none">
+                            <path d="M7.5 8V6.5a4.5 4.5 0 0 1 9 0V8M5.5 8h13l1 12h-15l1-12Z" stroke="currentColor"
+                                stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <path d="m9.5 13 1.7 1.7 3.5-3.5" stroke="currentColor" stroke-width="1.6"
+                                stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                </div>
+                <div class="card-divider"></div>
+
+                <form id="claimForm">
+                    <div class="reward-section">
+                        <label for="reward">YOUR REWARD</label>
+                        <div id="rewardControl"></div>
+                    </div>
+
+                    <div id="savedAccountControl" class="reward-section" hidden></div>
+
+                    <div id="formFields" class="form-fields" hidden></div>
+
+                    <div class="form-bottom">
+                        <div class="privacy-note">
+                            <span class="lock-icon" aria-hidden="true">&#9679;</span>
+                            Your claim is submitted securely through DrinstBot.
+                        </div>
+                        <button id="submitBtn" type="submit" disabled>
+                            <span>Submit claim</span><span class="button-arrow" aria-hidden="true">&#8594;</span>
+                        </button>
+                        <p id="submitStatus" class="submit-status" role="status" aria-live="polite" hidden></p>
+                    </div>
+                </form>
+            </section>
+
+            <div class="help-note">
+                <span class="help-mark">?</span>
+                <span>Having trouble? Contact the staff member who issued your reward.</span>
             </div>
-
-            <form id="claimForm">
-
-                <!-- Reward control is rendered based on the claim tier. -->
-                <div class="reward-section">
-                    <label for="reward">SELECT REWARD</label>
-                    <div id="rewardControl"></div>
-                </div>
-
-                <div id="savedAccountControl" class="reward-section" hidden></div>
-
-                <!-- Dynamically generated fields -->
-                <div id="formFields" class="form-fields" hidden>
-                </div>
-
-                <!-- Submission -->
-                <button id="submitBtn" type="submit" disabled>
-                    Submit claim <span>→</span>
-                </button>
-                <p id="submitStatus" class="submit-status" role="status" aria-live="polite" hidden></p>
-
-            </form>
-
         </main>
 
         <footer class="footer">
-            DRINSTBOT FULFILLMENT SYSTEM
+            <span>DRINSTBOT</span>
+            <span>FULFILLMENT SYSTEM <i></i> &copy; 2026</span>
         </footer>
-
     </div>
 
-    <div
-        id="activity-loading"
-        class="activity-loading"
-        role="status"
-        aria-live="polite"
-        aria-busy="true"
-    >
+    <div id="activity-loading" class="activity-loading" role="status" aria-live="polite" aria-busy="true">
         <section class="activity-loading-card">
+            <div class="loading-brand"><span class="brand-mark">D</span><span>DRINSTBOT</span></div>
             <div id="activity-loading-spinner" class="activity-spinner" aria-hidden="true"></div>
             <h1 id="activity-loading-title">Connecting to Discord</h1>
             <p id="activity-loading-message">Starting your secure session...</p>
+            <div class="loading-track" aria-hidden="true"><span></span></div>
         </section>
     </div>
-
 </body>
 
 </html>
