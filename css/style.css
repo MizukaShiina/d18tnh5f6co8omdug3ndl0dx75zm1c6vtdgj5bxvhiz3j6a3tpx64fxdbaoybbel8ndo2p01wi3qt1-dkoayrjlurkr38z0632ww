@@ -575,6 +575,70 @@ button:disabled {
     line-height: 1.6;
 }
 
+.activity-loading-card [hidden] {
+    display: none;
+}
+
+.activity-result-icon {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    margin: 0 auto 17px;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    font: 600 25px 'Space Grotesk', sans-serif;
+}
+
+.activity-result-countdown {
+    margin-top: 16px !important;
+    color: var(--accent-bright) !important;
+    font-weight: 600;
+}
+
+.activity-result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.activity-result-actions button {
+    min-height: 40px;
+    padding: 0 16px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-hover);
+    color: var(--text);
+    font: 600 12px 'DM Sans', sans-serif;
+    cursor: pointer;
+}
+
+.activity-result-actions button:hover {
+    border-color: var(--accent);
+    background: var(--surface-raised);
+}
+
+.activity-loading.is-result .activity-spinner,
+.activity-loading.is-result .loading-track {
+    display: none;
+}
+
+.activity-loading.is-result-success .activity-result-icon,
+.activity-loading.is-result-success .activity-loading-card h1 {
+    color: #86efac;
+}
+
+.activity-loading.is-result-warning .activity-result-icon,
+.activity-loading.is-result-warning .activity-loading-card h1 {
+    color: #fcd34d;
+}
+
+.activity-loading.is-result-error .activity-result-icon,
+.activity-loading.is-result-error .activity-loading-card h1 {
+    color: #fca5a5;
+}
+
 .loading-track {
     height: 3px;
     overflow: hidden;

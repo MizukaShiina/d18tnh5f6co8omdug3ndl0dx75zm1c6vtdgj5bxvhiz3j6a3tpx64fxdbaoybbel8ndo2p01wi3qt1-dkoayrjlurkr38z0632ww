@@ -1,5 +1,5 @@
 
-import { DiscordSDK } from "@discord/embedded-app-sdk";
+import { DiscordSDK, RPCCloseCodes } from "@discord/embedded-app-sdk";
 
 /* ============================================================
    CHUNK 1 — CONFIGURATION
@@ -282,7 +282,11 @@ function initializeClaim(claimData, accessToken, activityId) {
             detail: {
                 claim: claimData,
                 accessToken,
-                activityId
+                activityId,
+                closeActivity: () => discordSdk.close(
+                    RPCCloseCodes.CLOSE_NORMAL,
+                    "Claim completed"
+                )
             }
         })
     );

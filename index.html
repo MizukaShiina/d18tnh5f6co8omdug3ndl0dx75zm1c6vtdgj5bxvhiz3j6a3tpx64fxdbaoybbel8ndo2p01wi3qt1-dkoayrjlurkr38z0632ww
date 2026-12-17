@@ -6,9 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#101016">
     <title>DrinstBot | Fulfillment</title>
-    <link rel="stylesheet" href="css/style.css?v=20261216-redesign">
-    <script type="module" src="js/discord.bundle.js?v=20261216-redesign"></script>
-    <script src="js/app.js?v=20261216-redesign" defer></script>
+    <link rel="stylesheet" href="css/style.css?v=20261217-result-close">
+    <script type="module" src="js/discord.bundle.js?v=20261217-result-close"></script>
+    <script src="js/app.js?v=20261217-result-close" defer></script>
 </head>
 
 <body>
@@ -91,15 +91,22 @@
         </footer>
     </div>
 
-    <div id="activity-loading" class="activity-loading" role="status" aria-live="polite" aria-busy="true">
+    <div id="activity-loading" class="activity-loading" role="status" aria-live="polite" aria-busy="true"
+        aria-labelledby="activity-loading-title" aria-describedby="activity-loading-message">
         <section class="activity-loading-card">
             <div class="loading-brand">
                 <img class="brand-mark" src="assets/brand.png" alt="" aria-hidden="true">
                 <span>DRINSTBOT</span>
             </div>
             <div id="activity-loading-spinner" class="activity-spinner" aria-hidden="true"></div>
+            <div id="activity-result-icon" class="activity-result-icon" aria-hidden="true" hidden></div>
             <h1 id="activity-loading-title">Connecting to Discord</h1>
             <p id="activity-loading-message">Starting your secure session...</p>
+            <p id="activity-result-countdown" class="activity-result-countdown" aria-live="polite" hidden></p>
+            <div class="activity-result-actions">
+                <button id="activity-result-dismiss" type="button" hidden>Back to claim</button>
+                <button id="activity-result-close" type="button" hidden>Close Activity now</button>
+            </div>
             <div class="loading-track" aria-hidden="true"><span></span></div>
         </section>
     </div>

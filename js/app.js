@@ -10,8 +10,10 @@ let ACTIVE_REWARD = null;
 let SAVED_ACCOUNT_OPTIONS = new Map();
 let SUBMIT_ACCESS_TOKEN = null;
 let SUBMIT_ACTIVITY_ID = null;
+let CLOSE_ACTIVITY = null;
 let submissionInProgress = false;
 let claimSubmitted = false;
+let closeCountdownTimer = null;
 const SUBMIT_ENDPOINT = "/mizu-api/discord/activity/claim/submit";
 
 window.addEventListener("claim-ready", (event) => {
@@ -21,7 +23,8 @@ window.addEventListener("claim-ready", (event) => {
     if (
         !claimData ||
         typeof session.accessToken !== "string" ||
-        typeof session.activityId !== "string"
+        typeof session.activityId !== "string" ||
+        typeof session.closeActivity !== "function"
     ) {
         submitBtn.disabled = true;
         setSubmitStatus("The secure claim session is incomplete.", "error");
@@ -34,6 +37,7 @@ window.addEventListener("claim-ready", (event) => {
     CLAIM_REWARD = claimData.claim_reward;
     SUBMIT_ACCESS_TOKEN = session.accessToken;
     SUBMIT_ACTIVITY_ID = session.activityId;
+    CLOSE_ACTIVITY = session.closeActivity;
     console.info(
         "[Activity][TEMP] Steam regions received:",
         claimData.steam_regions ?? []
@@ -196,6 +200,15 @@ const formFields = document.getElementById("formFields");
 const submitBtn = document.getElementById("submitBtn");
 const submitStatus = document.getElementById("submitStatus");
 const claimRowId = document.getElementById("claimRowId");
+const activityLoading = document.getElementById("activity-loading");
+const activityLoadingSpinner = document.getElementById("activity-loading-spinner");
+const activityLoadingTrack = document.querySelector(".loading-track");
+const activityLoadingTitle = document.getElementById("activity-loading-title");
+const activityLoadingMessage = document.getElementById("activity-loading-message");
+const activityResultIcon = document.getElementById("activity-result-icon");
+const activityResultCountdown = document.getElementById("activity-result-countdown");
+const activityResultDismiss = document.getElementById("activity-result-dismiss");
+const activityResultClose = document.getElementById("activity-result-close");
 
 function setSubmitStatus(message, state) {
     submitStatus.textContent = message;
@@ -210,6 +223,88 @@ function setSubmitStatus(message, state) {
         state === "error" ? "assertive" : "polite"
     );
 }
+
+function dismissActivityResult() {
+    if (closeCountdownTimer !== null) {
+        window.clearInterval(closeCountdownTimer);
+        closeCountdownTimer = null;
+    }
+    activityLoading.hidden = true;
+    activityLoading.classList.remove(
+        "is-result",
+        "is-result-success",
+        "is-result-warning",
+        "is-result-error"
+    );
+}
+
+function closeActivityNow() {
+    if (closeCountdownTimer !== null) {
+        window.clearInterval(closeCountdownTimer);
+        closeCountdownTimer = null;
+    }
+    CLOSE_ACTIVITY();
+}
+
+function showSubmissionResult(message, options = {}) {
+    const {
+        title,
+        state = "error",
+        autoClose = false
+    } = options;
+
+    if (closeCountdownTimer !== null) {
+        window.clearInterval(closeCountdownTimer);
+        closeCountdownTimer = null;
+    }
+
+    activityLoading.classList.remove(
+        "is-error",
+        "is-result-success",
+        "is-result-warning",
+        "is-result-error"
+    );
+    activityLoading.classList.add("is-result", `is-result-${state}`);
+    activityLoading.setAttribute("role", "dialog");
+    activityLoading.setAttribute("aria-modal", "true");
+    activityLoading.setAttribute("aria-live", "assertive");
+    activityLoading.setAttribute("aria-busy", "false");
+    activityLoadingTitle.textContent = title;
+    activityLoadingMessage.textContent = message;
+    activityLoadingSpinner.hidden = true;
+    activityLoadingTrack.hidden = true;
+    activityResultIcon.textContent = state === "success" ? "✓" : "!";
+    activityResultIcon.hidden = false;
+    activityResultCountdown.hidden = !autoClose;
+    activityResultDismiss.hidden = autoClose;
+    activityResultClose.hidden = false;
+    activityLoading.hidden = false;
+
+    if (!autoClose) {
+        activityResultDismiss.focus();
+        return;
+    }
+
+    let remainingSeconds = 5;
+    const updateCountdown = () => {
+        activityResultCountdown.textContent =
+            `Closing Activity in ${remainingSeconds} seconds...`;
+    };
+    updateCountdown();
+    activityResultClose.focus();
+
+    closeCountdownTimer = window.setInterval(() => {
+        remainingSeconds -= 1;
+        if (remainingSeconds <= 0) {
+            closeActivityNow();
+            return;
+        }
+        updateCountdown();
+    }, 1000);
+}
+
+activityResultDismiss.addEventListener("click", dismissActivityResult);
+activityResultClose.addEventListener("click", closeActivityNow);
 
 
 /* =========================================================
@@ -759,6 +854,13 @@ claimForm.addEventListener("submit", async event => {
                 + "so nothing was saved.",
                 "info"
             );
+            showSubmissionResult(
+                "Validation passed, but nothing was saved yet.",
+                {
+                    title: "Claim processing unavailable",
+                    state: "warning"
+                }
+            );
             return;
         }
 
@@ -770,17 +872,36 @@ claimForm.addEventListener("submit", async event => {
 
         claimSubmitted = true;
         SUBMIT_ACCESS_TOKEN = null;
+        const closeActivity = result.close_activity === true;
         setSubmitStatus(
             result.message || "Your claim was submitted.",
             "success"
         );
+        showSubmissionResult(
+            result.message || "Your claim was submitted.",
+            {
+                title: closeActivity
+                    ? "Claim submitted"
+                    : "Claim needs attention",
+                state: closeActivity ? "success" : "warning",
+                autoClose: closeActivity
+            }
+        );
     } catch (error) {
         console.error("[Activity] Claim submission failed:", error);
+        const message = error instanceof Error
+            ? error.message
+            : "Could not submit your claim.";
         setSubmitStatus(
-            error instanceof Error
-                ? error.message
-                : "Could not submit your claim.",
+            message,
             "error"
+        );
+        showSubmissionResult(
+            message,
+            {
+                title: "Claim not completed",
+                state: "error"
+            }
         );
     } finally {
         submissionInProgress = false;
