@@ -899,7 +899,7 @@ claimForm.addEventListener("submit", async event => {
 
         claimSubmitted = true;
         SUBMIT_ACCESS_TOKEN = null;
-        const closeActivity = result.close_activity === true;
+        const closeActivity = result.close_activity !== false;
         setSubmitStatus(
             result.message || "Your claim was submitted.",
             "success"
