@@ -230,6 +230,7 @@ function dismissActivityResult() {
         closeCountdownTimer = null;
     }
     activityLoading.hidden = true;
+    activityLoading.removeAttribute("aria-modal");
     activityLoading.classList.remove(
         "is-result",
         "is-result-success",
@@ -244,6 +245,31 @@ function closeActivityNow() {
         closeCountdownTimer = null;
     }
     CLOSE_ACTIVITY();
+}
+
+function showSubmissionProcessing() {
+    activityLoading.classList.remove(
+        "is-error",
+        "is-result",
+        "is-result-success",
+        "is-result-warning",
+        "is-result-error"
+    );
+    activityLoading.setAttribute("role", "status");
+    activityLoading.setAttribute("aria-live", "polite");
+    activityLoading.setAttribute("aria-busy", "true");
+    activityLoading.removeAttribute("aria-modal");
+    activityLoadingTitle.textContent = "Processing your claim";
+    activityLoadingMessage.textContent =
+        "We're checking your submission and setting up your private thread. "
+        + "Please keep this Activity open.";
+    activityLoadingSpinner.hidden = false;
+    activityLoadingTrack.hidden = false;
+    activityResultIcon.hidden = true;
+    activityResultCountdown.hidden = true;
+    activityResultDismiss.hidden = true;
+    activityResultClose.hidden = true;
+    activityLoading.hidden = false;
 }
 
 function showSubmissionResult(message, options = {}) {
@@ -819,6 +845,7 @@ claimForm.addEventListener("submit", async event => {
     submissionInProgress = true;
     submitBtn.disabled = true;
     setSubmitStatus("Checking your claim with MizuBot...", "info");
+    showSubmissionProcessing();
 
     try {
         const response = await fetch(SUBMIT_ENDPOINT, {
