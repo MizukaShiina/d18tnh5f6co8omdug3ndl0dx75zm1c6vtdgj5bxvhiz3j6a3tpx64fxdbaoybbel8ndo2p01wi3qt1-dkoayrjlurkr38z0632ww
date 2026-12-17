@@ -9632,11 +9632,11 @@ function hideActivityLoading() {
   activityLoading.setAttribute("aria-busy", "false");
   activityLoading.hidden = true;
 }
-async function waitForDiscordReady(discordSdk2) {
+async function waitForDiscordReady(discordSdk) {
   let timeoutId;
   try {
     await Promise.race([
-      discordSdk2.ready(),
+      discordSdk.ready(),
       new Promise((_, reject) => {
         timeoutId = window.setTimeout(
           () => reject(new Error("Discord Activity handshake timed out.")),
@@ -9656,10 +9656,10 @@ async function initializeActivity() {
       "Connecting to Discord",
       "Starting your secure session..."
     );
-    const discordSdk2 = new DiscordSDK(CLIENT_ID);
-    await waitForDiscordReady(discordSdk2);
+    const discordSdk = new DiscordSDK(CLIENT_ID);
+    await waitForDiscordReady(discordSdk);
     console.log("[Activity] Discord SDK ready.");
-    await authenticateActivity(discordSdk2);
+    await authenticateActivity(discordSdk);
   } catch (error) {
     console.error("[Activity] Initialization failed:", error);
     const message = error instanceof Error ? error.message : String(error);
@@ -9676,13 +9676,13 @@ async function initializeActivity() {
     }
   }
 }
-async function authenticateActivity(discordSdk2) {
+async function authenticateActivity(discordSdk) {
   try {
     showActivityLoading(
       "Authorizing with Discord",
       "Approve access if Discord asks you."
     );
-    const { code } = await discordSdk2.commands.authorize({
+    const { code } = await discordSdk.commands.authorize({
       client_id: CLIENT_ID,
       response_type: "code",
       state: crypto.randomUUID(),
@@ -9690,19 +9690,19 @@ async function authenticateActivity(discordSdk2) {
       scope: ["identify"]
     });
     console.log("[Activity] Authorization code received.");
-    await connectToBackend(code, discordSdk2);
+    await connectToBackend(code, discordSdk);
   } catch (error) {
     console.error("[Activity] OAuth failed:", error);
     showActivityError("Discord authorization failed.");
   }
 }
-async function connectToBackend(code, discordSdk2) {
+async function connectToBackend(code, discordSdk) {
   try {
     showActivityLoading(
       "Preparing your claim",
       "Waiting for MizuBot to load your claim details..."
     );
-    const activityId = discordSdk2.instanceId;
+    const activityId = discordSdk.instanceId;
     if (typeof activityId !== "string" || !activityId.trim()) {
       throw new Error("Discord did not provide an Activity instance ID.");
     }
@@ -9729,19 +9729,19 @@ async function connectToBackend(code, discordSdk2) {
       );
     }
     console.log("[Activity] Backend authentication successful.");
-    await authenticateDiscordUser(result, discordSdk2, activityId);
+    await authenticateDiscordUser(result, discordSdk, activityId);
   } catch (error) {
     console.error("[Activity] Backend connection failed:", error);
     showActivityError("Unable to connect to MizuBot.");
   }
 }
-async function authenticateDiscordUser(result, discordSdk2, activityId) {
+async function authenticateDiscordUser(result, discordSdk, activityId) {
   try {
     showActivityLoading(
       "Finishing sign-in",
       "Connecting your Discord account..."
     );
-    const auth = await discordSdk2.commands.authenticate({
+    const auth = await discordSdk.commands.authenticate({
       access_token: result.access_token
     });
     if (!auth || !auth.user) {
@@ -9752,13 +9752,13 @@ async function authenticateDiscordUser(result, discordSdk2, activityId) {
       auth.user.username,
       auth.user.id
     );
-    initializeClaim(result.claim, result.access_token, activityId);
+    initializeClaim(result.claim, result.access_token, activityId, discordSdk);
   } catch (error) {
     console.error("[Activity] Discord authentication failed:", error);
     showActivityError("Unable to authenticate Discord user.");
   }
 }
-function initializeClaim(claimData, accessToken, activityId) {
+function initializeClaim(claimData, accessToken, activityId, discordSdk) {
   if (!claimData) {
     showActivityError("No claim information was provided.");
     return;

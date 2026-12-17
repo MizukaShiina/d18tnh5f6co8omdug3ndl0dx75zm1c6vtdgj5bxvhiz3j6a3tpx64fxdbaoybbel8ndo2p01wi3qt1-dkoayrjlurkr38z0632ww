@@ -241,7 +241,7 @@ async function authenticateDiscordUser(result, discordSdk, activityId) {
         // The backend has already verified the identity
         // and prepared the associated claim.
 
-        initializeClaim(result.claim, result.access_token, activityId);
+        initializeClaim(result.claim, result.access_token, activityId, discordSdk);
 
     } catch (error) {
 
@@ -257,7 +257,7 @@ async function authenticateDiscordUser(result, discordSdk, activityId) {
    CHUNK 6 — HAND OFF TO THE CLAIM FORM
    ============================================================ */
 
-function initializeClaim(claimData, accessToken, activityId) {
+function initializeClaim(claimData, accessToken, activityId, discordSdk) {
 
     if (!claimData) {
         showActivityError("No claim information was provided.");
