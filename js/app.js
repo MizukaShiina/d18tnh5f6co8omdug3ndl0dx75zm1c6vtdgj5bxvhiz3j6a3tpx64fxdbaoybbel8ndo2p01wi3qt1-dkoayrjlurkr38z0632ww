@@ -14,7 +14,7 @@ let CLOSE_ACTIVITY = null;
 let submissionInProgress = false;
 let claimSubmitted = false;
 let closeCountdownTimer = null;
-const SUBMIT_ENDPOINT = "/mizu-api/discord/activity/claim/submit";
+const SUBMIT_ENDPOINT = "/claim-api/discord/activity/claim/submit";
 
 window.addEventListener("claim-ready", (event) => {
 
