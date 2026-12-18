@@ -6,7 +6,7 @@ import { DiscordSDK, RPCCloseCodes } from "@discord/embedded-app-sdk";
    ============================================================ */
 
 // Discord URL mapping: configure /mizu-api -> oauth.mizu.asia in the Developer Portal.
-const API_BASE_URL = "/mizu-api";
+const API_BASE_URL = "/claim-api";
 
 // Discord Application Client ID
 const CLIENT_ID = "1564849428450250762";
