@@ -63,7 +63,9 @@ const FIELDS = {
             { label: "Genshin Impact", value: "Genshin Impact" },
             { label: "Honkai: Star Rail", value: "Honkai: Star Rail" },
             { label: "Wuthering Waves", value: "Wuthering Waves" },
-            { label: "Zenless Zone Zero", value: "Zenless Zone Zero" }
+            { label: "Zenless Zone Zero", value: "Zenless Zone Zero" },
+            { label: "Arknights: Endfield", value: "Arknights: Endfield" },
+            { label: "Silver Palace", value: "Silver Palace" }
         ]
     },
 
@@ -182,6 +184,23 @@ const FIELD_RULES = {
                 { label: "TW / HK / MO", value: "tw_hk_mo" }
             ]
         },
+
+        "Arknights: Endfield": {
+            server: [
+                { label: "Asia", value: "asia" },
+                { label: "NA / EU", value: "na/eu" }
+            ]
+        },
+
+        "Silver Palace": {
+            server: [
+                { label: "Asia", value: "asia" },
+                { label: "America / NA", value: "america" },
+                { label: "Europe / EU", value: "europe" },
+                { label: "TW / HK / MO", value: "tw_hk_mo" }
+            ]
+        },
+
         "Steam": {
             server: []
         }
@@ -526,7 +545,9 @@ function getSavedAccountOptions(rewardKey) {
             ["genshinimpact", "Genshin Impact"],
             ["honkaistarrail", "Honkai: Star Rail"],
             ["wutheringwaves", "Wuthering Waves"],
-            ["zenlesszonezero", "Zenless Zone Zero"]
+            ["zenlesszonezero", "Zenless Zone Zero"],
+            ["arknightsendfield", "Arknights: Endfield"],
+            ["silverpalace", "Silver Palace"]
         ];
         const allowedGames = Array.isArray(CLAIM_DATA.games)
             ? new Set(CLAIM_DATA.games.map(game => String(game).toLowerCase()))
