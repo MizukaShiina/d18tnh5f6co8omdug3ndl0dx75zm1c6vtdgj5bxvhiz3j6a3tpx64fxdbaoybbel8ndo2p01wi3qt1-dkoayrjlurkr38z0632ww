@@ -9,7 +9,7 @@ import { DiscordSDK, RPCCloseCodes } from "@discord/embedded-app-sdk";
 const API_BASE_URL = "/claim-api";
 
 // Discord Application Client ID
-const CLIENT_ID = "1564849428450250762";
+const CLIENT_ID = "1497586423631581194";
 
 /* ============================================================
    CHUNK 2 — INITIALIZATION

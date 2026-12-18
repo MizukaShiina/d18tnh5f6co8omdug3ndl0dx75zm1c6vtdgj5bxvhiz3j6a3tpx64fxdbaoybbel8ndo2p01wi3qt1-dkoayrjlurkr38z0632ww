@@ -9613,7 +9613,7 @@ var { Commands: Commands2 } = common_exports;
 
 // js/discord.js
 var API_BASE_URL = "/claim-api";
-var CLIENT_ID = "1564849428450250762";
+var CLIENT_ID = "1497586423631581194";
 var activityLoading = document.getElementById("activity-loading");
 var activityLoadingTitle = document.getElementById("activity-loading-title");
 var activityLoadingMessage = document.getElementById("activity-loading-message");
